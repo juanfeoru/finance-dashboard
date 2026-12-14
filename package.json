@@ -9,6 +9,9 @@
     "pnpm": ">=12"
   },
   "scripts": {
+    "dev:client": "pnpm --filter ./client dev",
+    "build:client": "pnpm --filter ./client build",
+    "lint:client": "pnpm --filter ./client lint",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
