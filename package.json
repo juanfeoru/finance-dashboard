@@ -1,0 +1,18 @@
+{
+  "name": "finance-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dashboard de finanzas personales para aprendizaje y portafolio.",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=12"
+  },
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  }
+}

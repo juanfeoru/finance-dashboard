@@ -1,0 +1,33 @@
+# Dependencias
+node_modules/
+
+# Builds
+dist/
+build/
+.vite/
+.cache/
+*.tsbuildinfo
+
+# Tests
+coverage/
+
+# Entorno
+.env
+.env.*
+!.env.example
+
+# Base de datos local
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+pnpm-debug.log*
+
+# Sistema y editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
