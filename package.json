@@ -11,6 +11,7 @@
   "scripts": {
     "dev:client": "pnpm --filter ./client dev",
     "dev:server": "pnpm --filter ./server dev",
+    "dev": "pnpm -r --parallel --stream dev",
     "build:client": "pnpm --filter ./client build",
     "build:server": "pnpm --filter ./server build",
     "lint:client": "pnpm --filter ./client lint",
