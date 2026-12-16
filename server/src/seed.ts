@@ -31,7 +31,7 @@ type SeedGoal = {
 };
 
 const accounts: SeedAccount[] = [
-  { name: 'Efectivo', type: 'cash', initialBalance: 300_000 },
+  { name: 'Efectivo', type: 'cash', initialBalance: 1_200_000 },
   { name: 'Cuenta bancaria', type: 'bank', initialBalance: 2_500_000 },
   { name: 'Ahorros de emergencia', type: 'savings', initialBalance: 3_800_000 },
 ];
@@ -126,7 +126,7 @@ const baseTransactions: SeedTransaction[] = [
   },
   {
     day: 20,
-    account: 'Efectivo',
+    account: 'Cuenta bancaria',
     category: 'Alimentación',
     type: 'expense',
     amount: 380_000,
