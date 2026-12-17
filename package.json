@@ -15,6 +15,7 @@
     "build:client": "pnpm --filter ./client build",
     "build:server": "pnpm --filter ./server build",
     "lint:client": "pnpm --filter ./client lint",
+    "test": "pnpm --filter ./server test",
     "seed": "pnpm --filter ./server seed",
     "start:server": "pnpm --filter ./server start",
     "format": "prettier --write .",

@@ -31,10 +31,11 @@ pnpm install
 
 ## Scripts
 
-| Comando             | Descripción                                 |
-| ------------------- | ------------------------------------------- |
-| `pnpm format`       | Formatea el proyecto con Prettier           |
-| `pnpm format:check` | Comprueba el formato sin modificar archivos |
+| Comando             | Descripción                                   |
+| ------------------- | --------------------------------------------- |
+| `pnpm format`       | Formatea el proyecto con Prettier             |
+| `pnpm format:check` | Comprueba el formato sin modificar archivos   |
+| `pnpm test`         | Ejecuta las pruebas de la API con `node:test` |
 
 ## Estructura prevista
 
