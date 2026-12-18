@@ -183,3 +183,11 @@ export function getTransactions(
 
   return getData<Transaction[]>(`/transactions${query === '' ? '' : `?${query}`}`, signal);
 }
+
+export function getAccounts(signal?: AbortSignal): Promise<Account[]> {
+  return getData<Account[]>('/accounts', signal);
+}
+
+export function getCategories(signal?: AbortSignal): Promise<Category[]> {
+  return getData<Category[]>('/categories', signal);
+}
