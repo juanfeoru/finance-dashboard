@@ -8,9 +8,10 @@ import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useApiQuery } from '@/hooks/use-api-query';
 import type { ApiQueryResult } from '@/hooks/use-api-query';
+import { useMonthParam } from '@/hooks/use-month-param';
 import { getAccounts, getCategories, getTransactions } from '@/lib/api';
 import type { Transaction, TransactionType } from '@/lib/api';
-import { formatCurrency, formatDate, formatMonthLabel, getCurrentMonth } from '@/lib/format';
+import { formatCurrency, formatDate, formatMonthLabel } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 const selectClassName =
@@ -157,7 +158,7 @@ function TransactionsSection({ query, hasFilters, month }: TransactionsSectionPr
 }
 
 export function TransactionsPage() {
-  const month = getCurrentMonth();
+  const { month } = useMonthParam();
 
   const [typeFilter, setTypeFilter] = useState<TransactionType | 'all'>('all');
   const [accountFilter, setAccountFilter] = useState('');

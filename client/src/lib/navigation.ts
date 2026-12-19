@@ -7,6 +7,8 @@ export type NavigationItem = {
   icon: LucideIcon;
 };
 
+export const monthScopedPaths = new Set(['/', '/transacciones']);
+
 export const navigation: NavigationItem[] = [
   { to: '/', label: 'Resumen', icon: LayoutDashboard },
   { to: '/transacciones', label: 'Transacciones', icon: ArrowLeftRight },

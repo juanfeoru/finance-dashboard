@@ -20,6 +20,11 @@ const monthFormatter = new Intl.DateTimeFormat('es-CO', {
   year: 'numeric',
 });
 
+const shortMonthFormatter = new Intl.DateTimeFormat('es-CO', {
+  month: 'short',
+  year: 'numeric',
+});
+
 export function formatCurrency(value: number): string {
   return currencyFormatter.format(value);
 }
@@ -51,4 +56,25 @@ export function formatMonthLabel(month: string): string {
   }
 
   return monthFormatter.format(new Date(year, monthNumber - 1, 1));
+}
+
+export function formatShortMonthLabel(month: string): string {
+  const [year, monthNumber] = month.split('-').map(Number);
+
+  if (year === undefined || monthNumber === undefined) {
+    return month;
+  }
+
+  return shortMonthFormatter.format(new Date(year, monthNumber - 1, 1));
+}
+
+export function shiftMonth(month: string, delta: number): string {
+  const [year, monthNumber] = month.split('-').map(Number);
+
+  if (year === undefined || monthNumber === undefined) {
+    return month;
+  }
+
+  const date = new Date(year, monthNumber - 1 + delta, 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }

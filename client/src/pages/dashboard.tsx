@@ -14,15 +14,10 @@ import {
 } from '@/components/ui/card';
 import { useApiQuery } from '@/hooks/use-api-query';
 import type { ApiQueryResult } from '@/hooks/use-api-query';
+import { useMonthParam } from '@/hooks/use-month-param';
 import { getSummary, getTransactions } from '@/lib/api';
 import type { Summary, Transaction } from '@/lib/api';
-import {
-  formatCurrency,
-  formatDate,
-  formatMonthLabel,
-  formatPercentage,
-  getCurrentMonth,
-} from '@/lib/format';
+import { formatCurrency, formatDate, formatMonthLabel, formatPercentage } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 const recentLimit = 5;
@@ -203,7 +198,7 @@ function ActivityBody({ query }: { query: ApiQueryResult<Transaction[]> }) {
 }
 
 export function DashboardPage() {
-  const month = getCurrentMonth();
+  const { month } = useMonthParam();
 
   const loadSummary = useCallback((signal: AbortSignal) => getSummary(month, signal), [month]);
 
@@ -231,7 +226,10 @@ export function DashboardPage() {
             Últimos movimientos registrados en {formatMonthLabel(month)}.
           </CardDescription>
           <CardAction>
-            <Link to="/transacciones" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+            <Link
+              to={`/transacciones?month=${encodeURIComponent(month)}`}
+              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+            >
               Ver todas
               <ArrowRight aria-hidden="true" />
             </Link>
