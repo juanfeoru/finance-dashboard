@@ -1,50 +1,42 @@
-import { ChevronDown } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { useCallback, useState } from 'react';
-import type { ChangeEvent, ReactNode } from 'react';
+import type { ChangeEvent } from 'react';
+import { useSearchParams } from 'react-router';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { LoadingState } from '@/components/loading-state';
 import { PageHeader } from '@/components/page-header';
+import { SelectField } from '@/components/select-field';
+import { TransactionSheet } from '@/components/transaction-sheet';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useApiQuery } from '@/hooks/use-api-query';
 import type { ApiQueryResult } from '@/hooks/use-api-query';
 import { useMonthParam } from '@/hooks/use-month-param';
-import { getAccounts, getCategories, getTransactions } from '@/lib/api';
+import { deleteTransaction, getAccounts, getCategories, getTransactions } from '@/lib/api';
 import type { Transaction, TransactionType } from '@/lib/api';
 import { formatCurrency, formatDate, formatMonthLabel } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-const selectClassName =
-  'h-9 w-full cursor-pointer appearance-none rounded-md border border-input bg-background py-0 pr-9 pl-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50';
-
-type FilterSelectProps = {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (event: ChangeEvent<HTMLSelectElement>) => void;
-  children: ReactNode;
+type TransactionsTableProps = {
+  transactions: Transaction[];
+  pendingDeleteId: number | null;
+  isDeleting: boolean;
+  onEdit: (transaction: Transaction) => void;
+  onRequestDelete: (transaction: Transaction) => void;
+  onCancelDelete: () => void;
+  onConfirmDelete: () => void;
 };
 
-function FilterSelect({ id, label, value, onChange, children }: FilterSelectProps) {
-  return (
-    <div className="space-y-1.5 text-sm">
-      <label htmlFor={id} className="font-medium">
-        {label}
-      </label>
-      <div className="relative">
-        <select id={id} value={value} onChange={onChange} className={selectClassName}>
-          {children}
-        </select>
-        <ChevronDown
-          className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
-      </div>
-    </div>
-  );
-}
-
-function TransactionsTable({ transactions }: { transactions: Transaction[] }) {
+function TransactionsTable({
+  transactions,
+  pendingDeleteId,
+  isDeleting,
+  onEdit,
+  onRequestDelete,
+  onCancelDelete,
+  onConfirmDelete,
+}: TransactionsTableProps) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
@@ -65,51 +57,107 @@ function TransactionsTable({ transactions }: { transactions: Transaction[] }) {
             <th scope="col" className="pb-2 text-right font-medium">
               Monto
             </th>
+            <th scope="col" className="pb-2 pl-2 text-right font-medium">
+              Acciones
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
-          {transactions.map((transaction) => (
-            <tr key={transaction.id}>
-              <td className="py-3 pr-4 whitespace-nowrap text-muted-foreground">
-                <time dateTime={transaction.transactionDate}>
-                  {formatDate(transaction.transactionDate)}
-                </time>
-              </td>
-              <td className="py-3 pr-4">
-                <p className="font-medium">{transaction.description || transaction.categoryName}</p>
-                <p className="text-xs text-muted-foreground md:hidden">
-                  {transaction.categoryName} · {transaction.accountName}
-                </p>
-              </td>
-              <td className="hidden py-3 pr-4 md:table-cell">{transaction.categoryName}</td>
-              <td className="hidden py-3 pr-4 md:table-cell">{transaction.accountName}</td>
-              <td
-                className={cn(
-                  'py-3 text-right font-medium whitespace-nowrap tabular-nums',
-                  transaction.type === 'income' ? 'text-success' : 'text-danger',
-                )}
-              >
-                <span className="sr-only">
-                  {transaction.type === 'income' ? 'Ingreso' : 'Gasto'}:{' '}
-                </span>
-                {transaction.type === 'income' ? '+' : '−'}
-                {formatCurrency(transaction.amount)}
-              </td>
-            </tr>
-          ))}
+          {transactions.map((transaction) => {
+            const isPending = pendingDeleteId === transaction.id;
+            const label = transaction.description || transaction.categoryName;
+
+            return (
+              <tr key={transaction.id}>
+                <td className="py-3 pr-4 whitespace-nowrap text-muted-foreground">
+                  <time dateTime={transaction.transactionDate}>
+                    {formatDate(transaction.transactionDate)}
+                  </time>
+                </td>
+                <td className="py-3 pr-4">
+                  <p className="font-medium">
+                    {transaction.description || transaction.categoryName}
+                  </p>
+                  <p className="text-xs text-muted-foreground md:hidden">
+                    {transaction.categoryName} · {transaction.accountName}
+                  </p>
+                </td>
+                <td className="hidden py-3 pr-4 md:table-cell">{transaction.categoryName}</td>
+                <td className="hidden py-3 pr-4 md:table-cell">{transaction.accountName}</td>
+                <td
+                  className={cn(
+                    'py-3 text-right font-medium whitespace-nowrap tabular-nums',
+                    transaction.type === 'income' ? 'text-success' : 'text-danger',
+                  )}
+                >
+                  <span className="sr-only">
+                    {transaction.type === 'income' ? 'Ingreso' : 'Gasto'}:{' '}
+                  </span>
+                  {transaction.type === 'income' ? '+' : '−'}
+                  {formatCurrency(transaction.amount)}
+                </td>
+                <td className="py-3 pl-2 text-right whitespace-nowrap">
+                  {isPending ? (
+                    <div className="flex items-center justify-end gap-1">
+                      <Button
+                        variant="destructive"
+                        size="xs"
+                        onClick={onConfirmDelete}
+                        disabled={isDeleting}
+                      >
+                        {isDeleting ? 'Eliminando…' : 'Eliminar'}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        onClick={onCancelDelete}
+                        disabled={isDeleting}
+                      >
+                        Cancelar
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-end gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Editar ${label}`}
+                        onClick={() => onEdit(transaction)}
+                      >
+                        <Pencil className="size-4" aria-hidden="true" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Eliminar ${label}`}
+                        onClick={() => onRequestDelete(transaction)}
+                      >
+                        <Trash2 className="size-4" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
   );
 }
 
-type TransactionsSectionProps = {
+type TransactionsCardProps = {
   query: ApiQueryResult<Transaction[]>;
   hasFilters: boolean;
   month: string;
+  onEdit: (transaction: Transaction) => void;
 };
 
-function TransactionsSection({ query, hasFilters, month }: TransactionsSectionProps) {
+function TransactionsCard({ query, hasFilters, month, onEdit }: TransactionsCardProps) {
+  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | undefined>(undefined);
+
   if (query.loading) {
     return <LoadingState label="Cargando movimientos…" />;
   }
@@ -140,18 +188,63 @@ function TransactionsSection({ query, hasFilters, month }: TransactionsSectionPr
     );
   }
 
-  const countLabel = query.data.length === 1 ? 'movimiento' : 'movimientos';
+  const transactions = query.data;
+  const countLabel = transactions.length === 1 ? 'movimiento' : 'movimientos';
+
+  function handleConfirmDelete() {
+    if (pendingDeleteId === null) {
+      return;
+    }
+
+    setIsDeleting(true);
+    setDeleteError(undefined);
+
+    deleteTransaction(pendingDeleteId).then(
+      () => {
+        setIsDeleting(false);
+        setPendingDeleteId(null);
+        query.retry();
+      },
+      (caught: unknown) => {
+        setIsDeleting(false);
+        setDeleteError(
+          caught instanceof Error ? caught.message : 'No se pudo eliminar la transacción.',
+        );
+      },
+    );
+  }
+
+  function handleCancelDelete() {
+    setPendingDeleteId(null);
+    setDeleteError(undefined);
+  }
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Movimientos</CardTitle>
         <CardDescription>
-          {query.data.length} {countLabel} en {formatMonthLabel(month)}.
+          {transactions.length} {countLabel} en {formatMonthLabel(month)}.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <TransactionsTable transactions={query.data} />
+        {deleteError !== undefined ? (
+          <p role="alert" className="text-sm text-danger">
+            {deleteError}
+          </p>
+        ) : null}
+        <TransactionsTable
+          transactions={transactions}
+          pendingDeleteId={pendingDeleteId}
+          isDeleting={isDeleting}
+          onEdit={onEdit}
+          onRequestDelete={(transaction) => {
+            setPendingDeleteId(transaction.id);
+            setDeleteError(undefined);
+          }}
+          onCancelDelete={handleCancelDelete}
+          onConfirmDelete={handleConfirmDelete}
+        />
       </CardContent>
     </Card>
   );
@@ -159,16 +252,21 @@ function TransactionsSection({ query, hasFilters, month }: TransactionsSectionPr
 
 export function TransactionsPage() {
   const { month } = useMonthParam();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [typeFilter, setTypeFilter] = useState<TransactionType | 'all'>('all');
   const [accountFilter, setAccountFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
+  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
 
   const accountsQuery = useApiQuery(getAccounts);
   const categoriesQuery = useApiQuery(getCategories);
 
   const accounts = accountsQuery.data ?? [];
   const categories = categoriesQuery.data ?? [];
+
+  const createOpen = searchParams.get('nueva') === '1';
+  const sheetOpen = createOpen || editingTransaction !== null;
 
   const visibleCategories = categories.filter(
     (category) => typeFilter === 'all' || category.type === typeFilter,
@@ -210,6 +308,20 @@ export function TransactionsPage() {
     }
   }
 
+  function closeForm() {
+    setEditingTransaction(null);
+
+    if (createOpen) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('nueva');
+      setSearchParams(nextParams);
+    }
+  }
+
+  function handleSaved() {
+    transactionsQuery.retry();
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -224,7 +336,7 @@ export function TransactionsPage() {
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <FilterSelect
+            <SelectField
               id="filter-type"
               label="Tipo"
               value={typeFilter}
@@ -233,9 +345,9 @@ export function TransactionsPage() {
               <option value="all">Todos</option>
               <option value="income">Ingresos</option>
               <option value="expense">Gastos</option>
-            </FilterSelect>
+            </SelectField>
 
-            <FilterSelect
+            <SelectField
               id="filter-account"
               label="Cuenta"
               value={accountFilter}
@@ -247,9 +359,9 @@ export function TransactionsPage() {
                   {account.name}
                 </option>
               ))}
-            </FilterSelect>
+            </SelectField>
 
-            <FilterSelect
+            <SelectField
               id="filter-category"
               label="Categoría"
               value={categoryFilter}
@@ -261,12 +373,32 @@ export function TransactionsPage() {
                   {category.name}
                 </option>
               ))}
-            </FilterSelect>
+            </SelectField>
           </div>
         </CardContent>
       </Card>
 
-      <TransactionsSection query={transactionsQuery} hasFilters={hasFilters} month={month} />
+      <TransactionsCard
+        query={transactionsQuery}
+        hasFilters={hasFilters}
+        month={month}
+        onEdit={setEditingTransaction}
+      />
+
+      {sheetOpen ? (
+        <TransactionSheet
+          open
+          onOpenChange={(open) => {
+            if (!open) {
+              closeForm();
+            }
+          }}
+          transaction={editingTransaction}
+          accounts={accounts}
+          categories={categories}
+          onSaved={handleSaved}
+        />
+      ) : null}
     </div>
   );
 }

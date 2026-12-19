@@ -40,6 +40,15 @@ export type Transaction = {
   updatedAt: string;
 };
 
+export type TransactionInput = {
+  accountId: number;
+  categoryId: number;
+  type: TransactionType;
+  amount: number;
+  description: string;
+  transactionDate: string;
+};
+
 export type Account = {
   id: number;
   name: string;
@@ -67,6 +76,11 @@ export type TransactionFilters = {
 type ApiErrorPayload = {
   code: string;
   message: string;
+};
+
+type ApiResponse = {
+  status: number;
+  payload: unknown;
 };
 
 export class ApiError extends Error {
@@ -99,11 +113,11 @@ function parseApiErrorPayload(value: unknown): ApiErrorPayload | undefined {
   return { code, message };
 }
 
-async function getData<T>(path: string, signal?: AbortSignal): Promise<T> {
+async function request(path: string, init: RequestInit = {}): Promise<ApiResponse> {
   let response: Response;
 
   try {
-    response = await fetch(`/api${path}`, { signal });
+    response = await fetch(`/api${path}`, init);
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {
       throw error;
@@ -142,9 +156,15 @@ async function getData<T>(path: string, signal?: AbortSignal): Promise<T> {
     );
   }
 
+  return { status: response.status, payload };
+}
+
+async function requestData<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const { status, payload } = await request(path, init);
+
   if (!isRecord(payload) || !('data' in payload)) {
     throw new ApiError(
-      response.status,
+      status,
       'INVALID_RESPONSE',
       'La respuesta de la API no tiene el formato esperado.',
     );
@@ -153,8 +173,16 @@ async function getData<T>(path: string, signal?: AbortSignal): Promise<T> {
   return payload.data as T;
 }
 
+function jsonInit(method: string, body: unknown): RequestInit {
+  return {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  };
+}
+
 export function getSummary(month: string, signal?: AbortSignal): Promise<Summary> {
-  return getData<Summary>(`/summary?month=${encodeURIComponent(month)}`, signal);
+  return requestData<Summary>(`/summary?month=${encodeURIComponent(month)}`, { signal });
 }
 
 export function getTransactions(
@@ -181,13 +209,27 @@ export function getTransactions(
 
   const query = params.toString();
 
-  return getData<Transaction[]>(`/transactions${query === '' ? '' : `?${query}`}`, signal);
+  return requestData<Transaction[]>(`/transactions${query === '' ? '' : `?${query}`}`, {
+    signal,
+  });
 }
 
 export function getAccounts(signal?: AbortSignal): Promise<Account[]> {
-  return getData<Account[]>('/accounts', signal);
+  return requestData<Account[]>('/accounts', { signal });
 }
 
 export function getCategories(signal?: AbortSignal): Promise<Category[]> {
-  return getData<Category[]>('/categories', signal);
+  return requestData<Category[]>('/categories', { signal });
+}
+
+export function createTransaction(input: TransactionInput): Promise<Transaction> {
+  return requestData<Transaction>('/transactions', jsonInit('POST', input));
+}
+
+export function updateTransaction(id: number, input: TransactionInput): Promise<Transaction> {
+  return requestData<Transaction>(`/transactions/${id}`, jsonInit('PUT', input));
+}
+
+export async function deleteTransaction(id: number): Promise<void> {
+  await request(`/transactions/${id}`, { method: 'DELETE' });
 }

@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import { useLocation } from 'react-router';
-import { Button } from '@/components/ui/button';
+import { Link, useLocation } from 'react-router';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useMonthParam } from '@/hooks/use-month-param';
 import { formatMonthLabel, formatShortMonthLabel, shiftMonth } from '@/lib/format';
 import { monthScopedPaths } from '@/lib/navigation';
@@ -54,10 +54,14 @@ export function AppHeader() {
           </div>
         ) : null}
 
-        <Button disabled title="Disponible cuando exista el formulario de transacciones">
+        <Link
+          to={`/transacciones?month=${encodeURIComponent(month)}&nueva=1`}
+          className={buttonVariants()}
+        >
           <Plus className="size-4" aria-hidden="true" />
           <span className="hidden sm:inline">Nueva transacción</span>
-        </Button>
+          <span className="sr-only sm:hidden">Nueva transacción</span>
+        </Link>
       </div>
     </header>
   );
