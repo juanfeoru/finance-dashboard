@@ -149,25 +149,27 @@ function MonthlyTrendCard({ summary }: { summary: Summary }) {
                 </BarChart>
               </ResponsiveContainer>
             </div>
-            <table className="sr-only">
-              <caption>Ingresos y gastos de los últimos 6 meses</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Mes</th>
-                  <th scope="col">Ingresos</th>
-                  <th scope="col">Gastos</th>
-                </tr>
-              </thead>
-              <tbody>
-                {summary.monthlyTrend.map((point) => (
-                  <tr key={point.month}>
-                    <th scope="row">{formatMonthLabel(point.month)}</th>
-                    <td>{formatCurrency(point.income)}</td>
-                    <td>{formatCurrency(point.expenses)}</td>
+            <div className="sr-only">
+              <table>
+                <caption>Ingresos y gastos de los últimos 6 meses</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Mes</th>
+                    <th scope="col">Ingresos</th>
+                    <th scope="col">Gastos</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {summary.monthlyTrend.map((point) => (
+                    <tr key={point.month}>
+                      <th scope="row">{formatMonthLabel(point.month)}</th>
+                      <td>{formatCurrency(point.income)}</td>
+                      <td>{formatCurrency(point.expenses)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </>
         ) : (
           <p className="py-16 text-center text-sm text-muted-foreground">
