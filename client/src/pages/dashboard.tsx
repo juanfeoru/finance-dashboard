@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useCallback } from 'react';
 import { Link } from 'react-router';
+import { DashboardCharts } from '@/components/dashboard-charts';
 import { ErrorState } from '@/components/error-state';
 import { PageHeader } from '@/components/page-header';
 import { buttonVariants } from '@/components/ui/button';
@@ -31,19 +32,34 @@ type Metric = {
 
 function SummarySkeleton() {
   return (
-    <div role="status" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div role="status" className="space-y-6">
       <span className="sr-only">Cargando resumen…</span>
-      {Array.from({ length: 4 }, (_, index) => (
-        <Card key={index}>
-          <CardHeader>
-            <div className="h-4 w-20 animate-pulse rounded bg-muted" />
-            <div className="h-8 w-32 animate-pulse rounded bg-muted" />
-          </CardHeader>
-          <CardContent>
-            <div className="h-3 w-40 animate-pulse rounded bg-muted" />
-          </CardContent>
-        </Card>
-      ))}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <Card key={index}>
+            <CardHeader>
+              <div className="h-4 w-20 animate-pulse rounded bg-muted" />
+              <div className="h-8 w-32 animate-pulse rounded bg-muted" />
+            </CardHeader>
+            <CardContent>
+              <div className="h-3 w-40 animate-pulse rounded bg-muted" />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {Array.from({ length: 2 }, (_, index) => (
+          <Card key={index}>
+            <CardHeader>
+              <div className="h-4 w-32 animate-pulse rounded bg-muted" />
+              <div className="h-3 w-48 animate-pulse rounded bg-muted" />
+            </CardHeader>
+            <CardContent>
+              <div className="h-64 w-full animate-pulse rounded bg-muted" />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </div>
   );
 }
@@ -95,27 +111,30 @@ function SummarySection({ query }: { query: ApiQueryResult<Summary> }) {
   ];
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {metrics.map((metric) => (
-        <Card key={metric.label}>
-          <CardHeader>
-            <CardDescription>{metric.label}</CardDescription>
-            <CardTitle
-              className={cn(
-                'text-2xl tabular-nums',
-                metric.tone === 'success' && 'text-success',
-                metric.tone === 'danger' && 'text-danger',
-              )}
-            >
-              {metric.value}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">{metric.hint}</p>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
+    <>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {metrics.map((metric) => (
+          <Card key={metric.label}>
+            <CardHeader>
+              <CardDescription>{metric.label}</CardDescription>
+              <CardTitle
+                className={cn(
+                  'text-2xl tabular-nums',
+                  metric.tone === 'success' && 'text-success',
+                  metric.tone === 'danger' && 'text-danger',
+                )}
+              >
+                {metric.value}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-xs text-muted-foreground">{metric.hint}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      <DashboardCharts summary={summary} />
+    </>
   );
 }
 

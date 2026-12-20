@@ -9,6 +9,17 @@ const percentageFormatter = new Intl.NumberFormat('es-CO', {
   maximumFractionDigits: 1,
 });
 
+const compactCurrencyFormatter = new Intl.NumberFormat('es-CO', {
+  style: 'currency',
+  currency: 'COP',
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+
+const monthOnlyFormatter = new Intl.DateTimeFormat('es-CO', {
+  month: 'short',
+});
+
 const dateFormatter = new Intl.DateTimeFormat('es-CO', {
   day: 'numeric',
   month: 'short',
@@ -31,6 +42,21 @@ export function formatCurrency(value: number): string {
 
 export function formatPercentage(value: number): string {
   return percentageFormatter.format(value / 100);
+}
+
+export function formatCompactCurrency(value: number): string {
+  return compactCurrencyFormatter.format(value);
+}
+
+export function formatCompactMonthLabel(month: string): string {
+  const [year, monthNumber] = month.split('-').map(Number);
+
+  if (year === undefined || monthNumber === undefined) {
+    return month;
+  }
+
+  const monthLabel = monthOnlyFormatter.format(new Date(year, monthNumber - 1, 1)).replace('.', '');
+  return `${monthLabel} ${String(year).slice(-2)}`;
 }
 
 export function formatDate(isoDate: string): string {
