@@ -18,7 +18,7 @@ import type { Transaction, TransactionType } from '@/lib/api';
 import { formatCurrency, formatDate, formatMonthLabel } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-type TransactionsTableProps = {
+type TransactionsViewProps = {
   transactions: Transaction[];
   pendingDeleteId: number | null;
   isDeleting: boolean;
@@ -28,6 +28,109 @@ type TransactionsTableProps = {
   onConfirmDelete: () => void;
 };
 
+type DeleteControlsProps = {
+  isDeleting: boolean;
+  onCancelDelete: () => void;
+  onConfirmDelete: () => void;
+};
+
+function DeleteControls({ isDeleting, onCancelDelete, onConfirmDelete }: DeleteControlsProps) {
+  return (
+    <>
+      <Button variant="destructive" size="xs" onClick={onConfirmDelete} disabled={isDeleting}>
+        {isDeleting ? 'Eliminando…' : 'Eliminar'}
+      </Button>
+      <Button variant="ghost" size="xs" onClick={onCancelDelete} disabled={isDeleting}>
+        Cancelar
+      </Button>
+    </>
+  );
+}
+
+function TransactionsList({
+  transactions,
+  pendingDeleteId,
+  isDeleting,
+  onEdit,
+  onRequestDelete,
+  onCancelDelete,
+  onConfirmDelete,
+}: TransactionsViewProps) {
+  return (
+    <ul className="divide-y divide-border lg:hidden">
+      {transactions.map((transaction) => {
+        const isPending = pendingDeleteId === transaction.id;
+        const label = transaction.description || transaction.categoryName;
+
+        return (
+          <li key={transaction.id} className="py-3 first:pt-0 last:pb-0">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-medium break-words">{label}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {transaction.categoryName} · {transaction.accountName}
+                </p>
+                <time
+                  dateTime={transaction.transactionDate}
+                  className="mt-1 block text-xs text-muted-foreground"
+                >
+                  {formatDate(transaction.transactionDate)}
+                </time>
+              </div>
+              <p
+                className={cn(
+                  'shrink-0 text-right font-medium whitespace-nowrap tabular-nums',
+                  transaction.type === 'income' ? 'text-success' : 'text-danger',
+                )}
+              >
+                <span className="sr-only">
+                  {transaction.type === 'income' ? 'Ingreso' : 'Gasto'}:{' '}
+                </span>
+                {transaction.type === 'income' ? '+' : '−'}
+                {formatCurrency(transaction.amount)}
+              </p>
+            </div>
+
+            {isPending ? (
+              <div className="mt-2 flex flex-col items-end gap-1.5">
+                <p className="text-xs text-muted-foreground">¿Eliminar este movimiento?</p>
+                <div className="flex items-center gap-1">
+                  <DeleteControls
+                    isDeleting={isDeleting}
+                    onCancelDelete={onCancelDelete}
+                    onConfirmDelete={onConfirmDelete}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="mt-2 flex items-center justify-end gap-1">
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  aria-label={`Editar ${label}`}
+                  onClick={() => onEdit(transaction)}
+                >
+                  <Pencil className="size-3.5" aria-hidden="true" />
+                  Editar
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  aria-label={`Eliminar ${label}`}
+                  onClick={() => onRequestDelete(transaction)}
+                >
+                  <Trash2 className="size-3.5" aria-hidden="true" />
+                  Eliminar
+                </Button>
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function TransactionsTable({
   transactions,
   pendingDeleteId,
@@ -36,9 +139,9 @@ function TransactionsTable({
   onRequestDelete,
   onCancelDelete,
   onConfirmDelete,
-}: TransactionsTableProps) {
+}: TransactionsViewProps) {
   return (
-    <div className="relative overflow-x-auto">
+    <div className="relative hidden overflow-x-auto lg:block">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
@@ -48,10 +151,10 @@ function TransactionsTable({
             <th scope="col" className="pb-2 pr-4 font-medium">
               Descripción
             </th>
-            <th scope="col" className="hidden pb-2 pr-4 font-medium md:table-cell">
+            <th scope="col" className="pb-2 pr-4 font-medium">
               Categoría
             </th>
-            <th scope="col" className="hidden pb-2 pr-4 font-medium md:table-cell">
+            <th scope="col" className="pb-2 pr-4 font-medium">
               Cuenta
             </th>
             <th scope="col" className="pb-2 text-right font-medium">
@@ -78,12 +181,9 @@ function TransactionsTable({
                   <p className="font-medium">
                     {transaction.description || transaction.categoryName}
                   </p>
-                  <p className="text-xs text-muted-foreground md:hidden">
-                    {transaction.categoryName} · {transaction.accountName}
-                  </p>
                 </td>
-                <td className="hidden py-3 pr-4 md:table-cell">{transaction.categoryName}</td>
-                <td className="hidden py-3 pr-4 md:table-cell">{transaction.accountName}</td>
+                <td className="py-3 pr-4">{transaction.categoryName}</td>
+                <td className="py-3 pr-4">{transaction.accountName}</td>
                 <td
                   className={cn(
                     'py-3 text-right font-medium whitespace-nowrap tabular-nums',
@@ -99,22 +199,11 @@ function TransactionsTable({
                 <td className="py-3 pl-2 text-right whitespace-nowrap">
                   {isPending ? (
                     <div className="flex items-center justify-end gap-1">
-                      <Button
-                        variant="destructive"
-                        size="xs"
-                        onClick={onConfirmDelete}
-                        disabled={isDeleting}
-                      >
-                        {isDeleting ? 'Eliminando…' : 'Eliminar'}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="xs"
-                        onClick={onCancelDelete}
-                        disabled={isDeleting}
-                      >
-                        Cancelar
-                      </Button>
+                      <DeleteControls
+                        isDeleting={isDeleting}
+                        onCancelDelete={onCancelDelete}
+                        onConfirmDelete={onConfirmDelete}
+                      />
                     </div>
                   ) : (
                     <div className="flex items-center justify-end gap-1">
@@ -219,6 +308,19 @@ function TransactionsCard({ query, hasFilters, month, onEdit }: TransactionsCard
     setDeleteError(undefined);
   }
 
+  const viewProps: TransactionsViewProps = {
+    transactions,
+    pendingDeleteId,
+    isDeleting,
+    onEdit,
+    onRequestDelete: (transaction) => {
+      setPendingDeleteId(transaction.id);
+      setDeleteError(undefined);
+    },
+    onCancelDelete: handleCancelDelete,
+    onConfirmDelete: handleConfirmDelete,
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -233,18 +335,8 @@ function TransactionsCard({ query, hasFilters, month, onEdit }: TransactionsCard
             {deleteError}
           </p>
         ) : null}
-        <TransactionsTable
-          transactions={transactions}
-          pendingDeleteId={pendingDeleteId}
-          isDeleting={isDeleting}
-          onEdit={onEdit}
-          onRequestDelete={(transaction) => {
-            setPendingDeleteId(transaction.id);
-            setDeleteError(undefined);
-          }}
-          onCancelDelete={handleCancelDelete}
-          onConfirmDelete={handleConfirmDelete}
-        />
+        <TransactionsList {...viewProps} />
+        <TransactionsTable {...viewProps} />
       </CardContent>
     </Card>
   );
