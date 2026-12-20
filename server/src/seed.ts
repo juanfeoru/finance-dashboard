@@ -284,11 +284,6 @@ const goals: SeedGoal[] = [
   },
 ];
 
-const settings = [
-  { key: 'currency', value: 'COP' },
-  { key: 'locale', value: 'es-CO' },
-];
-
 function toIsoDate(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -313,8 +308,6 @@ function seed(): void {
     INSERT INTO savings_goals (name, target_amount, current_amount, target_date)
     VALUES (?, ?, ?, ?)
   `);
-  const insertSetting = db.prepare('INSERT INTO app_settings (key, value) VALUES (?, ?)');
-
   let transactionCount = 0;
 
   const runSeed = db.transaction(() => {
@@ -323,7 +316,6 @@ function seed(): void {
       DELETE FROM savings_goals;
       DELETE FROM categories;
       DELETE FROM accounts;
-      DELETE FROM app_settings;
       DELETE FROM sqlite_sequence
       WHERE name IN ('accounts', 'categories', 'transactions', 'savings_goals');
     `);
@@ -381,10 +373,6 @@ function seed(): void {
         goal.currentAmount,
         toIsoDate(endOfMonth(today, goal.monthsAhead)),
       );
-    }
-
-    for (const setting of settings) {
-      insertSetting.run(setting.key, setting.value);
     }
   });
 

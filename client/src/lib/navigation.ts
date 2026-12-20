@@ -1,4 +1,4 @@
-import { ArrowLeftRight, LayoutDashboard, Settings, Tags, Target, Wallet } from 'lucide-react';
+import { ArrowLeftRight, LayoutDashboard, Tags, Target, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export type NavigationItem = {
@@ -15,5 +15,4 @@ export const navigation: NavigationItem[] = [
   { to: '/cuentas', label: 'Cuentas', icon: Wallet },
   { to: '/categorias', label: 'Categorías', icon: Tags },
   { to: '/metas', label: 'Metas de ahorro', icon: Target },
-  { to: '/ajustes', label: 'Ajustes', icon: Settings },
 ];

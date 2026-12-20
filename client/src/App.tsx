@@ -5,7 +5,6 @@ import { CategoriesPage } from '@/pages/categories';
 import { DashboardPage } from '@/pages/dashboard';
 import { GoalsPage } from '@/pages/goals';
 import { NotFoundPage } from '@/pages/not-found';
-import { SettingsPage } from '@/pages/settings';
 import { TransactionsPage } from '@/pages/transactions';
 
 export default function App() {
@@ -18,7 +17,6 @@ export default function App() {
         <Route path="cuentas" element={<AccountsPage />} />
         <Route path="categorias" element={<CategoriesPage />} />
         <Route path="metas" element={<GoalsPage />} />
-        <Route path="ajustes" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
