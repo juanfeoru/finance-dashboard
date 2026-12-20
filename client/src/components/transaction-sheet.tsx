@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import type { ChangeEvent, ComponentProps, SubmitEvent } from 'react';
+import type { ChangeEvent, SubmitEvent } from 'react';
 import { SelectField } from '@/components/select-field';
+import { TextField } from '@/components/text-field';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -13,25 +14,6 @@ import {
 import { createTransaction, updateTransaction } from '@/lib/api';
 import type { Account, Category, Transaction, TransactionInput, TransactionType } from '@/lib/api';
 import { getTodayIsoDate } from '@/lib/format';
-
-const inputClassName =
-  'h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50';
-
-type TextFieldProps = ComponentProps<'input'> & {
-  id: string;
-  label: string;
-};
-
-function TextField({ id, label, ...props }: TextFieldProps) {
-  return (
-    <div className="space-y-1.5 text-sm">
-      <label htmlFor={id} className="font-medium">
-        {label}
-      </label>
-      <input id={id} className={inputClassName} {...props} />
-    </div>
-  );
-}
 
 type TransactionSheetProps = {
   open: boolean;

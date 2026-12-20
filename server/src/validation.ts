@@ -11,6 +11,13 @@ export type TransactionInput = {
   transactionDate: string;
 };
 
+export type GoalInput = {
+  name: string;
+  targetAmount: number;
+  currentAmount: number;
+  targetDate: string | null;
+};
+
 const monthPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
 const isoDatePattern = /^(19|20)\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
@@ -147,4 +154,61 @@ export function parseTransactionInput(value: unknown): TransactionInput {
   }
 
   return { accountId, categoryId, type, amount, description, transactionDate };
+}
+
+export function parseGoalInput(value: unknown): GoalInput {
+  if (!isRecord(value)) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'El cuerpo debe ser un objeto JSON.');
+  }
+
+  const name = value.name;
+  if (typeof name !== 'string' || name.trim() === '') {
+    throw new AppError(400, 'VALIDATION_ERROR', 'name debe ser texto no vacío.');
+  }
+
+  const trimmedName = name.trim();
+  if (trimmedName.length > 100) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'name no puede superar los 100 caracteres.');
+  }
+
+  const targetAmount = value.targetAmount;
+  if (
+    typeof targetAmount !== 'number' ||
+    !Number.isSafeInteger(targetAmount) ||
+    targetAmount <= 0
+  ) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'targetAmount debe ser un entero positivo.');
+  }
+
+  let currentAmount = 0;
+  if (value.currentAmount !== undefined) {
+    if (
+      typeof value.currentAmount !== 'number' ||
+      !Number.isSafeInteger(value.currentAmount) ||
+      value.currentAmount < 0
+    ) {
+      throw new AppError(
+        400,
+        'VALIDATION_ERROR',
+        'currentAmount debe ser un entero mayor o igual a 0.',
+      );
+    }
+
+    currentAmount = value.currentAmount;
+  }
+
+  let targetDate: string | null = null;
+  if (value.targetDate !== undefined && value.targetDate !== null && value.targetDate !== '') {
+    if (typeof value.targetDate !== 'string' || !isValidIsoDate(value.targetDate)) {
+      throw new AppError(
+        400,
+        'VALIDATION_ERROR',
+        'targetDate debe ser una fecha válida con formato YYYY-MM-DD o null.',
+      );
+    }
+
+    targetDate = value.targetDate;
+  }
+
+  return { name: trimmedName, targetAmount, currentAmount, targetDate };
 }

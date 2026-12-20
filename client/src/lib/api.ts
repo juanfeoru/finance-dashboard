@@ -66,6 +66,23 @@ export type Category = {
   createdAt: string;
 };
 
+export type SavingsGoal = {
+  id: number;
+  name: string;
+  targetAmount: number;
+  currentAmount: number;
+  targetDate: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type SavingsGoalInput = {
+  name: string;
+  targetAmount: number;
+  currentAmount: number;
+  targetDate: string | null;
+};
+
 export type TransactionFilters = {
   month?: string;
   type?: TransactionType;
@@ -232,4 +249,20 @@ export function updateTransaction(id: number, input: TransactionInput): Promise<
 
 export async function deleteTransaction(id: number): Promise<void> {
   await request(`/transactions/${id}`, { method: 'DELETE' });
+}
+
+export function getGoals(signal?: AbortSignal): Promise<SavingsGoal[]> {
+  return requestData<SavingsGoal[]>('/goals', { signal });
+}
+
+export function createGoal(input: SavingsGoalInput): Promise<SavingsGoal> {
+  return requestData<SavingsGoal>('/goals', jsonInit('POST', input));
+}
+
+export function updateGoal(id: number, input: SavingsGoalInput): Promise<SavingsGoal> {
+  return requestData<SavingsGoal>(`/goals/${id}`, jsonInit('PUT', input));
+}
+
+export async function deleteGoal(id: number): Promise<void> {
+  await request(`/goals/${id}`, { method: 'DELETE' });
 }
